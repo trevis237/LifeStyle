@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LifeStyle.ViewModels"
+             xmlns:models="clr-namespace:LifeStyle.Models"
+             xmlns:services="clr-namespace:LifeStyle.Services"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+             x:Class="LifeStyle.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Tableau de bord"
+             BackgroundColor="#F4F6F9">
+
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Label Text="{Binding NomUtilisateur, StringFormat='Bonjour, {0}'}"
+           FontAttributes="Bold" FontSize="17" VerticalOptions="Center"
+           TextColor="{AppThemeBinding Light=#111827, Dark=#F9FAFB}" />
+                <Button Grid.Column="1" Text="{Binding TexteBoutonTheme}"
+            Command="{Binding BasculerThemeCommand}"
+            BackgroundColor="{AppThemeBinding Light=#E5E7EB, Dark=#2E323D}"
+            TextColor="{AppThemeBinding Light=#111827, Dark=#F9FAFB}"
+            HeightRequest="36" Padding="10,0" FontSize="12" />
+                <Button Grid.Column="2" Text="Quitter"
+            Command="{Binding DeconnexionCommand}"
+            BackgroundColor="#FCE8E6" TextColor="#C5221F"
+            HeightRequest="36" Padding="10,0" FontSize="12" />
+            </Grid>
+
+            <!-- ALERTE REVENUS NON DÉCLARÉS -->
+            <Border IsVisible="{Binding ADesRevenusEnAttente}"
+                    BackgroundColor="#FDECEA"
+                    Stroke="#D93025"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding MessageAlerteRevenu}" TextColor="#B31412" FontAttributes="Bold" FontSize="15" />
+                    <CollectionView ItemsSource="{Binding RevenusEnAttente}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Revenu">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Source}" FontAttributes="Bold" TextColor="#222" />
+                                        <Label Text="{Binding Montant, StringFormat='Attendu : {0:N0}'}" FontSize="12" TextColor="#555" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Déclarer" BackgroundColor="#D93025" TextColor="White"
+                                            HeightRequest="36" Padding="12,0" Clicked="OnDeclarerRevenuClicked" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- MON SALAIRE & PLAFOND MAXIMUM QUOTIDIEN -->
+            <Border BackgroundColor="White" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Mon salaire du mois" FontAttributes="Bold" FontSize="15" TextColor="#222" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Entry Placeholder="Ex: 250000"
+                               Keyboard="Numeric"
+                               Text="{Binding SalaireMensuelTexte}" />
+                        <Button Grid.Column="1"
+                                Text="Analyser"
+                                Command="{Binding EnregistrerSalaireEtAnalyserCommand}"
+                                BackgroundColor="#1E8E3E"
+                                TextColor="White" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CARTE MINIMUM VS MAXIMUM QUOTIDIEN -->
+            <Border BackgroundColor="#1A73E8" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="18">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="PILOTAGE QUOTIDIEN DU MOIS" TextColor="#D2E3FC" FontSize="12" FontAttributes="Bold" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="Minimum Vital / jour" TextColor="#E8F0FE" FontSize="12" />
+                            <Label Text="{Binding MinimumVitalStrictJour, StringFormat='{0:N0}'}"
+                                   TextColor="White" FontSize="24" FontAttributes="Bold" />
+                            <Label Text="Loyer, Dettes, Repas, Transp." TextColor="#BBDEFB" FontSize="11" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="MAX à dépenser / jour" TextColor="#FEF7E0" FontSize="12" />
+                            <Label Text="{Binding EnveloppeMaxVariableJour, StringFormat='{0:N0}'}"
+                                   TextColor="#FDE293" FontSize="24" FontAttributes="Bold" />
+                            <Label Text="Hors Loyer &amp; Dettes (jours restants)" TextColor="#BBDEFB" FontSize="11" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="{Binding PlafondMaxGlobalJour, StringFormat='Plafond global salaire/jour : {0:N0} | Équilibre complet : '}"
+                           TextColor="#E8F0FE" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ASSISTANT DE PLANIFICATION & RÉDUCTION NON-VITALE -->
+            <Border BackgroundColor="#FFF8E1" Stroke="#F9AB00" StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Assistant Planification &amp; Réduction" FontAttributes="Bold" FontSize="16" TextColor="#B06000" />
+                    <Label Text="{Binding MessageOptimisation}" TextColor="#333" FontSize="13" />
+
+                    <CollectionView ItemsSource="{Binding SuggestionsReduction}" IsVisible="{Binding ADesSuggestionsReduction}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="services:SuggestionReduction">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,5">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Poste.Nom}" FontAttributes="Bold" TextColor="#222" />
+                                        <Label Text="{Binding Poste.Categorie}" FontSize="11" TextColor="#666" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                        <Label Text="{Binding NouveauMontantSuggere, StringFormat='Passer à {0:N0}'}"
+                                               FontAttributes="Bold" TextColor="#C5221F" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding Economie, StringFormat='(-{0:N0})'}"
+                                               FontSize="11" TextColor="#1E8E3E" HorizontalTextAlignment="End" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Text="Appliquer ces réductions automatiquement"
+                            IsVisible="{Binding ADesSuggestionsReduction}"
+                            Command="{Binding AppliquerPlanReductionCommand}"
+                            BackgroundColor="#E37400"
+                            TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CHART 1 : RÉPARTITION DU BUDGET -->
+            <Border BackgroundColor="White" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Répartition de vos dépenses" FontAttributes="Bold" FontSize="16" TextColor="#222" />
+                    <lvc:PieChart Series="{Binding SeriesRepartition}"
+                                  HeightRequest="260"
+                                  LegendPosition="Bottom" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CHART 2 : SALAIRE VS VITAL VS NON-VITAL -->
+            <Border BackgroundColor="White" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Salaire vs Vital vs Non-vital" FontAttributes="Bold" FontSize="16" TextColor="#222" />
+                    <lvc:CartesianChart Series="{Binding SeriesComparaison}"
+                                        XAxes="{Binding AxesComparaison}"
+                                        HeightRequest="220" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

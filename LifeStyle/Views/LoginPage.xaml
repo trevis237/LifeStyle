@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LifeStyle.ViewModels"
+             x:Class="LifeStyle.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             BackgroundColor="{AppThemeBinding Light=#F4F6F9, Dark=#121318}">
+
+    <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+        <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#1E2028}"
+                Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#2E323D}"
+                StrokeShape="RoundRectangle 16"
+                Padding="24">
+            <VerticalStackLayout Spacing="14">
+                <Label Text="LifeStyle" FontSize="28" FontAttributes="Bold"
+                       HorizontalOptions="Center" TextColor="#1A73E8" />
+                <Label Text="{Binding SousTitre}" FontSize="13" HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#4B5563, Dark=#9CA3AF}" />
+
+                <Entry Placeholder="Nom d'utilisateur" Text="{Binding NomUtilisateur}" />
+                <Entry Placeholder="Code PIN ou Mot de passe" IsPassword="True" Text="{Binding MotDePasse}" />
+
+                <Label Text="{Binding MessageErreur}" TextColor="#D93025" FontSize="13"
+                       IsVisible="{Binding MessageErreur, Converter={x:Null}}" />
+
+                <Button Text="{Binding TitreBouton}"
+                        Command="{Binding ValiderCommand}"
+                        BackgroundColor="#1A73E8" TextColor="White" HeightRequest="46" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

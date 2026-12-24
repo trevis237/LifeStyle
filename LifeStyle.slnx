@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="LifeStyle.Droid/LifeStyle.Droid.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="LifeStyle.WinUI/LifeStyle.WinUI.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="LifeStyle/LifeStyle.csproj" />
+</Solution>

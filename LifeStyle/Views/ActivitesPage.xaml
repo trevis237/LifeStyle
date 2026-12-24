@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeStyle.Views.ActivitesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeStyle.Models"
+    xmlns:vm="clr-namespace:LifeStyle.ViewModels"
+    Title="Activités"
+    x:DataType="vm:ActivitesViewModel"
+    BackgroundColor="{AppThemeBinding Light=#F4F6F9,
+                                      Dark=#121318}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!--  RÉSUMÉ  -->
+            <Border
+                Padding="16"
+                BackgroundColor="#1A73E8"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Text="{Binding ResumeJournee}"
+                    TextColor="White" />
+            </Border>
+
+            <!--  AJOUTER ACTIVITÉ  -->
+            <Border
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light=White,
+                                                  Dark=#1E2028}"
+                Stroke="{AppThemeBinding Light=#E0E0E0,
+                                         Dark=#2E323D}"
+                StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Text="Planifier une activité"
+                        TextColor="{AppThemeBinding Light=#1F2937,
+                                                    Dark=#F3F4F6}" />
+                    <Picker
+                        Title="Catégorie"
+                        ItemsSource="{Binding TypesDisponibles}"
+                        SelectedItem="{Binding TypeSelectionne}" />
+                    <Entry Placeholder="Titre (ex: Session Londres, Musculation, Révision C#)" Text="{Binding TitreActivite}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <DatePicker Date="{Binding DatePlanifiee}" />
+                        <Picker
+                            Title="Fréquence"
+                            Grid.Column="1"
+                            ItemsSource="{Binding FrequencesDisponibles}"
+                            SelectedItem="{Binding FrequenceSelectionnee}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <TimePicker Time="{Binding HeurePlanifiee}" />
+                        <Entry
+                            Grid.Column="1"
+                            Keyboard="Numeric"
+                            Placeholder="Min."
+                            Text="{Binding DureeMinutesTexte}" />
+                    </Grid>
+                    <Button
+                        BackgroundColor="#1E8E3E"
+                        Command="{Binding AjouterActiviteCommand}"
+                        Text="Ajouter + Rappel 15 min avant"
+                        TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  FILTRES  -->
+            <ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+                <HorizontalStackLayout Spacing="8">
+                    <Button
+                        Command="{Binding FiltrerCommand}"
+                        CommandParameter="Tout"
+                        HeightRequest="34"
+                        Text="Tout" />
+                    <Button
+                        Command="{Binding FiltrerCommand}"
+                        CommandParameter="Trading"
+                        HeightRequest="34"
+                        Text="Trading" />
+                    <Button
+                        Command="{Binding FiltrerCommand}"
+                        CommandParameter="Sport"
+                        HeightRequest="34"
+                        Text="Sport" />
+                    <Button
+                        Command="{Binding FiltrerCommand}"
+                        CommandParameter="Travail"
+                        HeightRequest="34"
+                        Text="Travail" />
+                    <Button
+                        Command="{Binding FiltrerCommand}"
+                        CommandParameter="Revision"
+                        HeightRequest="34"
+                        Text="Révision" />
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!--  LISTE DES ACTIVITÉS  -->
+            <Border
+                Padding="16"
+                BackgroundColor="{AppThemeBinding Light=White,
+                                                  Dark=#1E2028}"
+                Stroke="{AppThemeBinding Light=#E0E0E0,
+                                         Dark=#2E323D}"
+                StrokeShape="RoundRectangle 12">
+                <CollectionView EmptyView="Aucune activité dans cette catégorie." ItemsSource="{Binding Activites}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Activite">
+                            <Grid
+                                Padding="0,6"
+                                ColumnDefinitions="*,Auto,Auto"
+                                ColumnSpacing="8">
+                                <VerticalStackLayout>
+                                    <Label
+                                        FontSize="12"
+                                        Text="{Binding ResumePlanification}"
+                                        TextColor="#1A73E8" />
+                                    <Label
+                                        FontSize="12"
+                                        Text="{Binding Type}"
+                                        TextColor="#1A73E8" />
+                                </VerticalStackLayout>
+                                <Button
+                                    Grid.Column="1"
+                                    Padding="10,0"
+                                    BackgroundColor="#E8F0FE"
+                                    Clicked="OnValiderActiviteClicked"
+                                    HeightRequest="34"
+                                    Text="{Binding EstCompleteAujourdHui, StringFormat='Fait: {0}'}"
+                                    TextColor="#1A73E8" />
+                                <Button
+                                    Grid.Column="2"
+                                    Padding="0"
+                                    BackgroundColor="#FCE8E6"
+                                    Clicked="OnSupprimerActiviteClicked"
+                                    HeightRequest="34"
+                                    Text="X"
+                                    TextColor="#C5221F"
+                                    WidthRequest="36" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

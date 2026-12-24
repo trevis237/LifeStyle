@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LifeStyle.ViewModels"
+             xmlns:models="clr-namespace:LifeStyle.Models"
+             x:Class="LifeStyle.Views.ProjetsPage"
+             x:DataType="vm:ProjetsViewModel"
+             Title="Projets &amp; Objectifs"
+             BackgroundColor="{AppThemeBinding Light=#F4F6F9, Dark=#121318}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- CRÉER UN PROJET -->
+            <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#1E2028}"
+                    Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#2E323D}"
+                    StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Nouveau projet" FontAttributes="Bold" FontSize="16"
+                           TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+                    <Entry Placeholder="Titre du projet (ex: Acheter PC, Lancer Business)" Text="{Binding TitreProjet}" />
+                    <Entry Placeholder="Budget alloué" Keyboard="Numeric" Text="{Binding BudgetAlloueTexte}" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="Échéance cible :" VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#4B5563, Dark=#9CA3AF}" />
+                        <DatePicker Date="{Binding DateFinCible}" />
+                    </HorizontalStackLayout>
+                    <Button Text="Créer le projet" Command="{Binding CreerProjetCommand}"
+                            BackgroundColor="#1A73E8" TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- LISTE DES PROJETS -->
+            <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#1E2028}"
+                    Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#2E323D}"
+                    StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Mes projets (touchez pour gérer)" FontAttributes="Bold" FontSize="16"
+                           TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+                    <CollectionView ItemsSource="{Binding Projets}" EmptyView="Aucun projet enregistré.">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Projet">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,6">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Titre}" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+                                        <Label Text="{Binding BudgetAlloue, StringFormat='Budget alloué : {0:N0}'}"
+                                               FontSize="12" TextColor="#1A73E8" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Gérer" HeightRequest="34" Padding="12,0"
+                                            BackgroundColor="#E8F0FE" TextColor="#1A73E8"
+                                            Clicked="OnGererProjetClicked" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- DÉTAIL, OBJECTIFS COURT/LONG TERME & VERDICT -->
+            <Border IsVisible="{Binding AProjetSelectionne}"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1E2028}"
+                    Stroke="#1A73E8" StrokeShape="RoundRectangle 12" Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{Binding ProjetSelectionne.Titre}" FontAttributes="Bold" FontSize="18" TextColor="#1A73E8" />
+                    <ProgressBar Progress="{Binding ProgressionBarre}" ProgressColor="#1E8E3E" />
+                    <Label Text="{Binding MessageVerdict}" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+
+                    <!-- Ajouter une dépense -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Placeholder="Dépense effectuée" Keyboard="Numeric" Text="{Binding MontantDepenseAjoutTexte}" />
+                        <Button Grid.Column="1" Text="+ Dépense" Command="{Binding AjouterDepenseProjetCommand}"
+                                BackgroundColor="#E37400" TextColor="White" />
+                    </Grid>
+
+                    <!-- Ajouter un objectif Court Terme -> Long Terme -->
+                    <Label Text="Ajouter un objectif (Court ou Long terme)" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+                    <Entry Placeholder="Objectif (ex: Économiser 50 000 ce mois)" Text="{Binding TitreEtape}" />
+                    <Grid ColumnDefinitions="*,100" ColumnSpacing="8">
+                        <Picker ItemsSource="{Binding HorizonsDisponibles}" SelectedItem="{Binding HorizonSelectionne}" />
+                        <Entry Grid.Column="1" Placeholder="Poids %" Keyboard="Numeric" Text="{Binding PoidsEtapeTexte}" />
+                    </Grid>
+                    <Button Text="Ajouter l'objectif" Command="{Binding AjouterEtapeCommand}"
+                            BackgroundColor="#1E8E3E" TextColor="White" />
+
+                    <!-- Liste des étapes -->
+                    <CollectionView ItemsSource="{Binding EtapesProjet}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:ObjectifEtape">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,5">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Titre}" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}" />
+                                        <Label Text="{Binding Horizon, StringFormat='{0}'}" FontSize="11"
+                                               TextColor="{AppThemeBinding Light=#4B5563, Dark=#9CA3AF}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1"
+                                            Text="{Binding EstAccompli, StringFormat='Fait : {0}'}"
+                                            HeightRequest="34" Padding="10,0"
+                                            BackgroundColor="#E8F0FE" TextColor="#1A73E8"
+                                            Clicked="OnBasculerEtapeClicked" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Text="Clôturer et évaluer la réussite" Command="{Binding CloturerEtEvaluerCommand}"
+                            BackgroundColor="#111827" TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

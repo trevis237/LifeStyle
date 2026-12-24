@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="LifeStyle.Views.BudgetPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LifeStyle.Models"
+    xmlns:vm="clr-namespace:LifeStyle.ViewModels"
+    Title="Budget &amp; Revenus"
+    x:DataType="vm:BudgetViewModel"
+    BackgroundColor="#F4F6F9">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!--  AJOUTER UN POSTE DE DÉPENSE / ÉPARGNE / DETTE  -->
+            <Border
+                Padding="16"
+                BackgroundColor="White"
+                Stroke="#E0E0E0"
+                StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Text="Ajouter un poste mensuel"
+                        TextColor="#222" />
+
+                    <Picker
+                        Title="Catégorie"
+                        ItemsSource="{Binding CategoriesDisponibles}"
+                        SelectedItem="{Binding CategorieSelectionnee}" />
+
+                    <Entry Placeholder="Nom (ex: Loyer studio, Prêt banque, Trading...)" Text="{Binding NomPoste}" />
+
+                    <Entry
+                        Keyboard="Numeric"
+                        Placeholder="Montant mensuel cible"
+                        Text="{Binding MontantPosteTexte}" />
+
+                    <Entry
+                        IsVisible="{Binding EstUneDette}"
+                        Keyboard="Numeric"
+                        Placeholder="Dette totale restante à rembourser"
+                        Text="{Binding DetteTotaleTexte}" />
+
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <CheckBox IsChecked="{Binding EstObligatoire}" />
+                        <Label
+                            Text="Poste vital obligatoire (minimum strict)"
+                            TextColor="#444"
+                            VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Button
+                            BackgroundColor="#1A73E8"
+                            Command="{Binding AjouterPosteCommand}"
+                            HorizontalOptions="FillAndExpand"
+                            Text="{Binding TexteBoutonPoste}"
+                            TextColor="White" />
+                        <Button
+                            BackgroundColor="#E0E0E0"
+                            Command="{Binding AnnulerEditionCommand}"
+                            IsVisible="{Binding EstEnEdition}"
+                            Text="Annuler"
+                            TextColor="#333" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  LISTE DES POSTES  -->
+            <Border
+                Padding="16"
+                BackgroundColor="White"
+                Stroke="#E0E0E0"
+                StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="8">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Text="Mes postes budgétaires"
+                        TextColor="#222" />
+                    <CollectionView EmptyView="Aucun poste enregistré." ItemsSource="{Binding Postes}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:PosteBudgetaire">
+                                <Grid
+                                    Padding="0,6"
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    ColumnSpacing="8">
+                                    <VerticalStackLayout>
+                                        <Label
+                                            FontAttributes="Bold"
+                                            Text="{Binding Nom}"
+                                            TextColor="#222" />
+                                        <Label
+                                            FontSize="12"
+                                            Text="{Binding Categorie}"
+                                            TextColor="#666" />
+                                    </VerticalStackLayout>
+                                    <Label
+                                        Grid.Column="1"
+                                        FontAttributes="Bold"
+                                        Text="{Binding MontantMensuelCible, StringFormat='{0:N0}/mois'}"
+                                        TextColor="#1A73E8"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Padding="8,0"
+                                        BackgroundColor="#E8F0FE"
+                                        Clicked="OnModifierPosteClicked"
+                                        HeightRequest="32"
+                                        Text="Modif."
+                                        TextColor="#1A73E8" />
+                                    <Button
+                                        Grid.Column="3"
+                                        Padding="0"
+                                        BackgroundColor="#FCE8E6"
+                                        Clicked="OnSupprimerPosteClicked"
+                                        HeightRequest="32"
+                                        Text="X"
+                                        TextColor="#C5221F"
+                                        WidthRequest="36" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  PLANIFIER UN REVENU + RELANCE  -->
+            <Border
+                Padding="16"
+                BackgroundColor="White"
+                Stroke="#E0E0E0"
+                StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Text="Planifier un revenu (avec alerte)"
+                        TextColor="#222" />
+
+                    <Entry Placeholder="Source (ex: Salaire, Gains Trading, Client)" Text="{Binding SourceRevenu}" />
+
+                    <Entry
+                        Keyboard="Numeric"
+                        Placeholder="Montant attendu"
+                        Text="{Binding MontantRevenuTexte}" />
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Label
+                            Text="Date limite :"
+                            TextColor="#444"
+                            VerticalOptions="Center" />
+                        <DatePicker Date="{Binding DatePrevueRevenu}" />
+                    </HorizontalStackLayout>
+
+                    <Button
+                        BackgroundColor="#1E8E3E"
+                        Command="{Binding AjouterRevenuPrevuCommand}"
+                        Text="Planifier + Activer relance"
+                        TextColor="White" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!--  LISTE DES REVENUS  -->
+            <Border
+                Padding="16"
+                BackgroundColor="White"
+                Stroke="#E0E0E0"
+                StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="8">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        Text="Suivi des revenus"
+                        TextColor="#222" />
+                    <CollectionView EmptyView="Aucun revenu planifié." ItemsSource="{Binding Revenus}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Revenu">
+                                <Grid Padding="0,6" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout>
+                                        <Label
+                                            FontAttributes="Bold"
+                                            Text="{Binding Source}"
+                                            TextColor="#222" />
+                                        <Label Text="{Binding Montant, StringFormat='{0:N0}'}" TextColor="#1E8E3E" />
+                                        <Label
+                                            FontSize="11"
+                                            Text="{Binding DatePrevue, StringFormat='Prévu le {0:dd/MM/yyyy}'}"
+                                            TextColor="#666" />
+                                    </VerticalStackLayout>
+                                    <Button
+                                        Grid.Column="1"
+                                        BackgroundColor="#1E8E3E"
+                                        Clicked="OnDeclarerRevenuClicked"
+                                        HeightRequest="34"
+                                        Text="Déclarer"
+                                        TextColor="White" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
